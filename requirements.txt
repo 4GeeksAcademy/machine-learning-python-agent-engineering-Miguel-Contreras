@@ -8,6 +8,8 @@ psycopg2-binary>=2.9.3
 pymysql>=1.0.2
 python-dotenv>=0.20.0
 requests>=2.27.1
+langchain-text-splitters
+qdrant-client
 scikit-learn
 seaborn>=0.12.2
 sqlalchemy>=2.0.38

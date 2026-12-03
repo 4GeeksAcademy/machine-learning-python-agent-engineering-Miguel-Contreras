@@ -1,0 +1,14 @@
+[
+  {"id": 1, "pregunta": "¿Me cobran algo por tener la Cuenta Faro?", "documento": "cuentas.md", "seccion": "Comisión de mantenimiento"},
+  {"id": 2, "pregunta": "¿Cuánto dinero puedo sacar del cajero en un día?", "documento": "tarjetas.md", "seccion": "Límites diarios"},
+  {"id": 3, "pregunta": "Si devuelvo parte del préstamo antes de tiempo, ¿me cobran algo?", "documento": "amortizacion-anticipada.md", "seccion": "Comisión por amortización"},
+  {"id": 4, "pregunta": "¿Qué pasa si el día del cobro de la cuota no tengo dinero en la cuenta?", "documento": "impagos.md", "seccion": "Si no hay saldo el día del cobro"},
+  {"id": 5, "pregunta": "¿Puedo pagar la cuota del préstamo con mi cuenta de ahorro?", "documento": "pago-de-cuotas.md", "seccion": "Cambiar la cuenta de cargo"},
+  {"id": 6, "pregunta": "I live in Spain but I'm not Spanish. Can I open an account?", "documento": "international-clients.md", "seccion": "Opening an account as a foreign resident"},
+  {"id": 7, "pregunta": "¿Están abiertos los Espacios Faro el 24 de diciembre por la tarde?", "documento": "aviso-fiestas.md", "seccion": "Aviso especial horarios de Navidad"},
+  {"id": 8, "pregunta": "¿Puedo invertir en bolsa con Banco Faro?", "documento": "ninguno", "seccion": null},
+  {"id": 9, "pregunta": "¿Cómo funciona Faro Envía para mandar plata a un amigo?", "documento": "faro-envia.md", "seccion": "Cómo funciona"},
+  {"id": 10, "pregunta": "¿Qué ocurre si me roban el plástico o detecto movimientos raros?", "documento": "seguridad-y-fraude.md", "seccion": "Cargos no reconocidos"},
+  {"id": 11, "pregunta": "¿Qué condiciones tiene el seguro de hogar de Banco Faro?", "documento": "ninguno", "seccion": null},
+  {"id": 12, "pregunta": "¿Cuál es la comisión actual de las transferencias inmediatas?", "documento": "historial-de-cambios.md", "seccion": "Cambios recientes"}
+]
