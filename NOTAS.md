@@ -166,3 +166,26 @@ el servidor alcanzó a completar el pago. Si el reintento devuelve un error, el
 cliente podría interpretar que el pago falló, repetirlo otra vez o dejar un
 estado ambiguo. Devolver el comprobante original permite confirmar el resultado
 real sin duplicar la operación.
+
+## Extra (opcional)
+
+Se implementó la tool `transferir` respetando las normas de
+`transferencias.md`:
+
+- el límite diario de transferencias externas es de **10.000 €** acumulados;
+- los traspasos entre cuentas propias del mismo `CLIENTE_ACTUAL` no consumen
+  ese límite;
+- la operación valida importe, IBAN de destino, cuenta de origen y saldo;
+- una clave ya utilizada devuelve el mismo comprobante con
+  `"idempotente": True`, sin mover dinero ni aumentar el acumulado diario; y
+- `recargar_datos()` reinicia tanto las transferencias guardadas como el
+  acumulado diario.
+
+La clave debe generarla la aplicación cliente/frontend o el orquestador
+determinista al capturar la orden confirmada por el usuario, por ejemplo con un
+UUID v4 ligado al botón de confirmación. No debe generarla el LLM: el modelo es
+probabilístico y no determinista. En un reintento podría inventar una clave
+distinta y duplicar el pago, o reutilizar una clave antigua del historial y
+bloquear una transferencia nueva legítima. La aplicación es la que debe
+controlar la identidad de la operación y conservar la misma clave durante los
+reintentos.
