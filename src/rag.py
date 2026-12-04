@@ -24,6 +24,7 @@ QDRANT_DIR = ROOT / "models" / "qdrant_faro"
 COLLECTION_NAME = "banco_faro"
 AVISO_FIESTAS = "aviso-fiestas.md"
 AVISO_SECTION = "Aviso de horarios especiales de los Espacios Faro"
+_qdrant_client: QdrantClient | None = None
 load_dotenv(ROOT / ".env")
 
 
@@ -47,6 +48,13 @@ def _embedding(texts: list[str]) -> list[list[float]]:
     if not isinstance(data, list) or len(data) != len(texts):
         raise RuntimeError("La respuesta de embeddings no contiene un vector por texto")
     return [item["embedding"] for item in sorted(data, key=lambda item: item["index"])]
+
+
+def _get_qdrant_client() -> QdrantClient:
+    global _qdrant_client
+    if _qdrant_client is None:
+        _qdrant_client = QdrantClient(path=str(QDRANT_DIR))
+    return _qdrant_client
 
 
 def _document_chunks() -> list[dict[str, Any]]:
@@ -102,7 +110,7 @@ def reconstruir() -> int:
     if not chunks:
         raise RuntimeError(f"No se encontraron documentos Markdown en {DOCS_DIR}")
     vectors = _embedding([chunk["texto"] for chunk in chunks])
-    client = QdrantClient(path=str(QDRANT_DIR))
+    client = _get_qdrant_client()
     client.recreate_collection(
         collection_name=COLLECTION_NAME,
         vectors_config=models.VectorParams(
@@ -125,7 +133,7 @@ def reconstruir() -> int:
 def buscar(
     pregunta: str, k: int = 3, idioma: str | None = None, min_score: float = 0.52
 ) -> list[dict[str, Any]]:
-    client = QdrantClient(path=str(QDRANT_DIR))
+    client = _get_qdrant_client()
     vector = _embedding([pregunta])[0]
     query_filter = (
         models.Filter(must=[models.FieldCondition(
@@ -179,6 +187,19 @@ def _answer(pregunta: str, resultados: list[dict[str, Any]]) -> str:
     return response.json()["choices"][0]["message"]["content"]
 
 
+def responder(pregunta: str) -> str:
+    resultados = buscar(pregunta)
+    if not resultados:
+        return "No tengo información suficiente en los documentos de Banco Faro."
+
+    respuesta = _answer(pregunta, resultados)
+    fuentes = "\n".join(
+        f"- {item['fuente']} — {item['seccion']} (score={item['score']:.4f})"
+        for item in resultados
+    )
+    return f"{respuesta}\n\nFragmentos usados:\n{fuentes}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--reconstruir", action="store_true")
@@ -189,14 +210,7 @@ def main() -> None:
         return
     if not args.pregunta:
         parser.error("indica una pregunta o usa --reconstruir")
-    resultados = buscar(args.pregunta)
-    if not resultados:
-        print("No tengo información suficiente en los documentos de Banco Faro.")
-        return
-    print(_answer(args.pregunta, resultados))
-    print("\nFragmentos usados:")
-    for item in resultados:
-        print(f"- {item['fuente']} — {item['seccion']} (score={item['score']:.4f})")
+    print(responder(args.pregunta))
 
 
 if __name__ == "__main__":
